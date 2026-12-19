@@ -1,0 +1,6 @@
+{
+  "name": "Homeary",
+  "description": "A classic paper-style school diary for tracking weekly homework, grades, daily schedules, notes, and signatures.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

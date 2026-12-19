@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "DiaryWeek": {
+      "title": "DiaryWeek",
+      "description": "Metadata, weekly notes, and signatures for one Monday-Saturday school diary spread.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "monthLabel": {
+          "type": "string",
+          "description": "Displayed month header pill label (e.g., DECEMBER)."
+        },
+        "yearLabel": {
+          "type": "string",
+          "description": "Displayed year header pill label (e.g., 2026)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Weekly notes written in the Notes strip on the Mon-Wed page."
+        },
+        "homeroomSignature": {
+          "type": "string",
+          "description": "Homeroom teacher typed name or initials."
+        },
+        "homeroomSignedAt": {
+          "type": "string",
+          "description": "Short date label when homeroom teacher signed."
+        },
+        "homeroomInk": {
+          "type": "string",
+          "description": "Compact serialized polyline strokes for homeroom teacher signature."
+        },
+        "parentSignature": {
+          "type": "string",
+          "description": "Parent or guardian typed name or initials."
+        },
+        "parentSignedAt": {
+          "type": "string",
+          "description": "Short date label when parent signed."
+        },
+        "parentInk": {
+          "type": "string",
+          "description": "Compact serialized polyline strokes for parent signature."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "monthLabel",
+        "yearLabel",
+        "notes",
+        "homeroomSignature",
+        "homeroomSignedAt",
+        "homeroomInk",
+        "parentSignature",
+        "parentSignedAt",
+        "parentInk",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "One numbered lesson slot (1-8) for a specific day (Mon-Sat) within a diary week.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "weekId": {
+          "type": "string",
+          "description": "ISO Monday date ID of the parent week (e.g., 2026-12-14)."
+        },
+        "dayIndex": {
+          "type": "integer",
+          "description": "0=Monday through 5=Saturday."
+        },
+        "slot": {
+          "type": "integer",
+          "description": "Lesson row number from 1 to 8."
+        },
+        "subject": {
+          "type": "string",
+          "description": "School subject name."
+        },
+        "time": {
+          "type": "string",
+          "description": "Optional lesson start time (e.g., 08:30)."
+        },
+        "homework": {
+          "type": "string",
+          "description": "Assigned homework or task details."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the student completed the homework."
+        },
+        "grade": {
+          "type": "string",
+          "description": "Displayed grade text (e.g., A, 5, 10, 95%)."
+        },
+        "gradeNumeric": {
+          "type": "number",
+          "description": "Optional numeric score from 0 to 100 for averages."
+        },
+        "teacherSigned": {
+          "type": "boolean",
+          "description": "Whether the teacher signed this lesson row."
+        },
+        "teacherInitials": {
+          "type": "string",
+          "description": "Short teacher initials displayed in the signature column."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "weekId",
+        "dayIndex",
+        "slot",
+        "subject",
+        "time",
+        "homework",
+        "completed",
+        "grade",
+        "teacherSigned",
+        "teacherInitials",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduleSlot": {
+      "title": "ScheduleSlot",
+      "description": "Master weekly class schedule template slot used to pre-fill diary weeks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dayIndex": {
+          "type": "integer",
+          "description": "0=Monday through 5=Saturday."
+        },
+        "slot": {
+          "type": "integer",
+          "description": "Lesson row number from 1 to 8."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name in the master timetable."
+        },
+        "time": {
+          "type": "string",
+          "description": "Bell start time (e.g., 08:30)."
+        },
+        "room": {
+          "type": "string",
+          "description": "Classroom label or number."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "dayIndex",
+        "slot",
+        "subject",
+        "time",
+        "room",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "My School and Essential Information card matching the front page of the physical diary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "fullName": { "type": "string", "description": "Student full name." },
+        "schoolNumber": { "type": "string", "description": "School number or name." },
+        "classroom": { "type": "string", "description": "Classroom or grade section." },
+        "schoolPhone": { "type": "string", "description": "School phone number." },
+        "schoolAddress": { "type": "string", "description": "School street address for Google Maps lookup." },
+        "district": { "type": "string", "description": "School district or region." },
+        "clinic": { "type": "string", "description": "Clinic or medical center name." },
+        "bloodType": { "type": "string", "description": "Student blood type." },
+        "homeAddress": { "type": "string", "description": "Home street address for Google Maps lookup." },
+        "homePhone": { "type": "string", "description": "Home phone number." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "schoolNumber",
+        "classroom",
+        "schoolPhone",
+        "schoolAddress",
+        "district",
+        "clinic",
+        "bloodType",
+        "homeAddress",
+        "homePhone",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/weeks/{weekId}": {
+      "schema": { "$ref": "#/entities/DiaryWeek" },
+      "description": "Per-user weekly diary headers, notes, and parent/homeroom signatures."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Per-user lesson rows across all diary weeks for homework, grades, and signatures."
+    },
+    "/users/{userId}/schedule/{slotId}": {
+      "schema": { "$ref": "#/entities/ScheduleSlot" },
+      "description": "Per-user master weekly class timetable template."
+    },
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Per-user My School and Essential Information card."
+    }
+  }
+}

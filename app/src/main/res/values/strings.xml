@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">Homeary</string>
+
+    <!-- Translated Diary Paper Labels (from Armenian/Russian photo) -->
+    <string name="diary_month">MONTH</string>
+    <string name="diary_year">YEAR</string>
+    <string name="diary_date">DATE</string>
+    <string name="diary_col_subjects">SUBJECTS</string>
+    <string name="diary_col_homework">HOMEWORK</string>
+    <string name="diary_col_grade">GRADE</string>
+    <string name="diary_col_teacher_sign">TEACHER\'S\nSIGN.</string>
+    <string name="diary_notes">NOTES</string>
+    <string name="diary_homeroom_signature">HOMEROOM TEACHER\'S SIGNATURE</string>
+    <string name="diary_parent_signature">PARENT\'S SIGNATURE</string>
+
+    <!-- Days of the week -->
+    <string name="day_monday">MONDAY</string>
+    <string name="day_tuesday">TUESDAY</string>
+    <string name="day_wednesday">WEDNESDAY</string>
+    <string name="day_thursday">THURSDAY</string>
+    <string name="day_friday">FRIDAY</string>
+    <string name="day_saturday">SATURDAY</string>
+
+    <!-- Navigation & Actions -->
+    <string name="nav_diary">Diary</string>
+    <string name="nav_grades">Grades</string>
+    <string name="nav_schedule">Schedule</string>
+    <string name="spread_mon_wed">Mon – Wed</string>
+    <string name="spread_thu_sat">Thu – Sat</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_fill_week">Fill Current Week</string>
+    <string name="action_today">This Week</string>
+
+    <!-- Translated My School & Essential Info Page (from Armenian/Russian photo) -->
+    <string name="nav_school">School</string>
+    <string name="school_section_title">MY SCHOOL</string>
+    <string name="school_photo">PHOTO</string>
+    <string name="school_full_name">FULL NAME</string>
+    <string name="school_number">SCHOOL NO.</string>
+    <string name="school_classroom">CLASSROOM</string>
+    <string name="school_phone">SCHOOL PHONE</string>
+    <string name="school_address">SCHOOL ADDRESS</string>
+    <string name="school_district">DISTRICT</string>
+    <string name="school_essential_title">ESSENTIAL INFORMATION</string>
+    <string name="school_clinic">CLINIC</string>
+    <string name="school_blood_type">BLOOD TYPE</string>
+    <string name="school_home_address">HOME ADDRESS</string>
+    <string name="school_home_phone">HOME PHONE</string>
+    <string name="school_emergency_numbers">FIRE SERVICE 101, POLICE 102, AMBULANCE 103</string>
+    <string name="school_open_in_maps">Open in Google Maps</string>
+    <string name="school_edit_profile">Edit Info</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title">Homeary</string>
+    <string name="auth_subtitle">Your classic weekly notebook for homework, grades, daily schedules, notes, and signatures.</string>
+    <string name="auth_footnote">Synced privately to your Google account.</string>
+</resources>

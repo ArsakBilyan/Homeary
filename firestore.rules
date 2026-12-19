@@ -1,0 +1,237 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Domain Validation Helpers ---
+    function isValidDiaryWeek(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.monthLabel is string && data.monthLabel.size() <= 32 &&
+        data.yearLabel is string && data.yearLabel.size() <= 16 &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.homeroomSignature is string && data.homeroomSignature.size() <= 120 &&
+        data.homeroomSignedAt is string && data.homeroomSignedAt.size() <= 40 &&
+        data.homeroomInk is string && data.homeroomInk.size() <= 12000 &&
+        data.parentSignature is string && data.parentSignature.size() <= 120 &&
+        data.parentSignedAt is string && data.parentSignedAt.size() <= 40 &&
+        data.parentInk is string && data.parentInk.size() <= 12000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDiaryEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.weekId is string && data.weekId.size() >= 4 && data.weekId.size() <= 32 &&
+        data.weekId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.dayIndex is int && data.dayIndex >= 0 && data.dayIndex <= 5 &&
+        data.slot is int && data.slot >= 1 && data.slot <= 8 &&
+        data.subject is string && data.subject.size() <= 80 &&
+        data.time is string && data.time.size() <= 24 &&
+        data.homework is string && data.homework.size() <= 500 &&
+        data.completed is bool &&
+        data.grade is string && data.grade.size() <= 16 &&
+        (!('gradeNumeric' in data) || data.gradeNumeric == null ||
+          (data.gradeNumeric is number && data.gradeNumeric >= 0 && data.gradeNumeric <= 100)) &&
+        data.teacherSigned is bool &&
+        data.teacherInitials is string && data.teacherInitials.size() <= 12 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScheduleSlot(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.dayIndex is int && data.dayIndex >= 0 && data.dayIndex <= 5 &&
+        data.slot is int && data.slot >= 1 && data.slot <= 8 &&
+        data.subject is string && data.subject.size() <= 80 &&
+        data.time is string && data.time.size() <= 24 &&
+        data.room is string && data.room.size() <= 32 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudentProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.fullName is string && data.fullName.size() <= 120 &&
+        data.schoolNumber is string && data.schoolNumber.size() <= 40 &&
+        data.classroom is string && data.classroom.size() <= 40 &&
+        data.schoolPhone is string && data.schoolPhone.size() <= 40 &&
+        data.schoolAddress is string && data.schoolAddress.size() <= 200 &&
+        data.district is string && data.district.size() <= 80 &&
+        data.clinic is string && data.clinic.size() <= 120 &&
+        data.bloodType is string && data.bloodType.size() <= 16 &&
+        data.homeAddress is string && data.homeAddress.size() <= 200 &&
+        data.homePhone is string && data.homePhone.size() <= 40 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- User-Scoped Subcollections ---
+    match /users/{userId}/weeks/{weekId} {
+      allow get: if isOwner(userId) && isValidId(weekId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(weekId) &&
+        incoming().keys().hasAll([
+          'userId', 'monthLabel', 'yearLabel', 'notes',
+          'homeroomSignature', 'homeroomSignedAt', 'homeroomInk',
+          'parentSignature', 'parentSignedAt', 'parentInk',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'monthLabel', 'yearLabel', 'notes',
+          'homeroomSignature', 'homeroomSignedAt', 'homeroomInk',
+          'parentSignature', 'parentSignedAt', 'parentInk',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidDiaryWeek(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(weekId) &&
+        isValidDiaryWeek(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'monthLabel', 'yearLabel', 'notes',
+          'homeroomSignature', 'homeroomSignedAt', 'homeroomInk',
+          'parentSignature', 'parentSignedAt', 'parentInk',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(weekId);
+    }
+
+    match /users/{userId}/entries/{entryId} {
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(entryId) &&
+        incoming().keys().hasAll([
+          'userId', 'weekId', 'dayIndex', 'slot',
+          'subject', 'time', 'homework', 'completed',
+          'grade', 'teacherSigned', 'teacherInitials',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'weekId', 'dayIndex', 'slot',
+          'subject', 'time', 'homework', 'completed',
+          'grade', 'gradeNumeric', 'teacherSigned', 'teacherInitials',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidDiaryEntry(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(entryId) &&
+        isValidDiaryEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().weekId == existing().weekId &&
+        incoming().dayIndex == existing().dayIndex &&
+        incoming().slot == existing().slot &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'subject', 'time', 'homework', 'completed',
+          'grade', 'gradeNumeric', 'teacherSigned', 'teacherInitials',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/schedule/{slotId} {
+      allow get: if isOwner(userId) && isValidId(slotId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(slotId) &&
+        incoming().keys().hasAll([
+          'userId', 'dayIndex', 'slot',
+          'subject', 'time', 'room',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'dayIndex', 'slot',
+          'subject', 'time', 'room',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidScheduleSlot(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(slotId) &&
+        isValidScheduleSlot(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().dayIndex == existing().dayIndex &&
+        incoming().slot == existing().slot &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'subject', 'time', 'room', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(slotId);
+    }
+
+    match /users/{userId}/profile/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(profileId) &&
+        incoming().keys().hasAll([
+          'userId', 'fullName', 'schoolNumber', 'classroom',
+          'schoolPhone', 'schoolAddress', 'district',
+          'clinic', 'bloodType', 'homeAddress', 'homePhone',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'fullName', 'schoolNumber', 'classroom',
+          'schoolPhone', 'schoolAddress', 'district',
+          'clinic', 'bloodType', 'homeAddress', 'homePhone',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidStudentProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(profileId) &&
+        isValidStudentProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'schoolNumber', 'classroom',
+          'schoolPhone', 'schoolAddress', 'district',
+          'clinic', 'bloodType', 'homeAddress', 'homePhone',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+  }
+}
